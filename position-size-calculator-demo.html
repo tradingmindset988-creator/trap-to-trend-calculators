@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gold & Forex Position Size Calculator — TRAP TO TREND</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#0d1526;color:#eef2f8;margin:0;padding:24px}
+  .card{max-width:560px;margin:0 auto;background:#14203a;border:1px solid #26365c;border-radius:14px;padding:24px}
+  h1{font-size:22px;margin:0 0 6px}
+  p.sub{color:#aebbd2;font-size:14px;margin:0 0 18px}
+  label{display:block;font-size:13px;color:#c7d2e6;margin:14px 0 6px}
+  input,select{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #33477a;background:#0d1526;color:#fff;font-size:15px}
+  .result{margin-top:20px;background:#0d1526;border:1px solid #33477a;border-radius:10px;padding:16px;font-size:15px;line-height:1.7}
+  .result b{color:#ffc53d}
+  a{color:#6db3ff}
+  .foot{font-size:12px;color:#8fa0bd;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Gold &amp; Forex Position Size Calculator</h1>
+  <p class="sub">Work out your lot size from account size, risk % and stop distance — before you enter, not after.</p>
+
+  <label>Instrument</label>
+  <select id="instrument">
+    <option value="gold">Gold (XAUUSD) — 1 lot = 100 oz, $1 move = $100/lot</option>
+    <option value="forex">Forex major (e.g. GBPUSD) — 1 lot = 100,000 units, 1 pip ≈ $10/lot</option>
+    <option value="nas100">NAS100 — 1 lot = $1 per point (check your broker)</option>
+  </select>
+
+  <label>Account size (USD)</label>
+  <input id="account" type="number" value="1000" min="0" step="any">
+
+  <label>Risk per trade (%)</label>
+  <input id="risk" type="number" value="1" min="0" step="any">
+
+  <label>Stop distance (gold: dollars · forex: pips · NAS100: points)</label>
+  <input id="stop" type="number" value="5" min="0" step="any">
+
+  <div class="result" id="out"></div>
+
+  <p class="foot">
+    Formula: risk amount = account × risk %. Lot size = risk amount ÷ (stop distance × value per lot).
+    Full guide with worked examples:
+    <a href="https://traptotrend.com/tools/position-size-calculator/">Position Size Calculator on TRAP TO TREND</a> ·
+    <a href="https://traptotrend.com/education/previous-day-high-and-low/">Previous Day High and Low strategy</a><br>
+    Education only, not financial advice. Contract sizes vary by broker — confirm yours before trading.
+    By Tariq Ahmad, TRAP TO TREND · <a href="https://www.youtube.com/@Traptotrend">YouTube @Traptotrend</a>
+  </p>
+</div>
+<script>
+  var valuePerLot = { gold: 100, forex: 10, nas100: 1 };
+  function calc(){
+    var inst = document.getElementById('instrument').value;
+    var account = parseFloat(document.getElementById('account').value) || 0;
+    var riskPct = parseFloat(document.getElementById('risk').value) || 0;
+    var stop = parseFloat(document.getElementById('stop').value) || 0;
+    var riskAmount = account * riskPct / 100;
+    var lots = stop > 0 ? riskAmount / (stop * valuePerLot[inst]) : 0;
+    document.getElementById('out').innerHTML =
+      'Risk amount: <b>$' + riskAmount.toFixed(2) + '</b><br>' +
+      'Position size: <b>' + lots.toFixed(3) + ' lots</b> (' + (lots*100).toFixed(1) + ' micro lots)<br>' +
+      'Loss if stop is hit: <b>$' + (lots * stop * valuePerLot[inst]).toFixed(2) + '</b>';
+  }
+  ['instrument','account','risk','stop'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', calc);
+  });
+  calc();
+</script>
+</body>
+</html>
